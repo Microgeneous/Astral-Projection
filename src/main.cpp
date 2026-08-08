@@ -63,7 +63,7 @@ class $modify(LevelInfoLayer) {
 		starSpriteOutline->setID("stars-sprite-outline"_spr);
 
 		const int potentialTotalOfStat = numFromString<int>((isPlat ? statDict->valueForKey("28") : statDict->valueForKey("6"))->getCString()).unwrapOr(0) + countToAdd;
-		projectedStarsLabel->setString((Mod::get()->getSettingValue<bool>("commas") ? GameToolbox::pointsToString(potentialTotalOfStat) : numToString(potentialTotalOfStat)).c_str());
+		projectedStarsLabel->setString((Mod::get()->getSettingValue<bool>("commas") ? static_cast<std::string>(GameToolbox::pointsToString(potentialTotalOfStat)) : numToString(potentialTotalOfStat)).c_str());
 
 		unsigned int particleAmount = 5;
 
