@@ -195,9 +195,9 @@ class $modify(MyLevelListLayer, LevelListLayer) {
 		CCSprite* futureDiasSprite = diamondsCompleted ? CCSprite::createWithSpriteFrameName("GJ_diamondsIcon_001.png") : CCSprite::create("diamondOutline.png"_spr);
 
 		const bool commas = Mod::get()->getSettingValue<bool>("commas");
-		CCLabelBMFont* futureMoonsLabel = CCLabelBMFont::create((commas ? GameToolbox::pointsToString(futureMoons) : numToString(futureMoons)).c_str(), "bigFont.fnt");
-		CCLabelBMFont* futureStarsLabel = CCLabelBMFont::create((commas ? GameToolbox::pointsToString(futureStars) : numToString(futureStars)).c_str(), "bigFont.fnt");
-		CCLabelBMFont* futureDiasLabel = CCLabelBMFont::create((commas ? GameToolbox::pointsToString(futureDias) : numToString(futureDias)).c_str(), "bigFont.fnt");
+		CCLabelBMFont* futureMoonsLabel = CCLabelBMFont::create((commas ? static_cast<std::string>(GameToolbox::pointsToString(futureMoons)) : numToString(futureMoons)).c_str(), "bigFont.fnt");
+		CCLabelBMFont* futureStarsLabel = CCLabelBMFont::create((commas ? static_cast<std::string>(GameToolbox::pointsToString(futureStars)) : numToString(futureStars)).c_str(), "bigFont.fnt");
+		CCLabelBMFont* futureDiasLabel = CCLabelBMFont::create((commas ? static_cast<std::string>(GameToolbox::pointsToString(futureDias)) : numToString(futureDias)).c_str(), "bigFont.fnt");
 
 		futureMoonsLabel->setColor(moonsCompleted && platformerLevels > 1 ? ccColor3B{0, 255, 255} : ccColor3B{255, 255, 255});
 		futureMoonsLabel->setAnchorPoint({0, 0.5});
