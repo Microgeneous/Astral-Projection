@@ -19,17 +19,23 @@ class $modify(LevelInfoLayer) {
 
 			progressInside = progressBar->getChildByType<CCSprite*>(0);
 			if (!progressInside) return true;
+		} else {
+			if (CCSprite* progressBar = typeinfo_cast<CCSprite*>(getChildByID("best-mode-bar"))) {
+				progressInside = progressBar->getChildByType<CCSprite*>(0);
+			}
 		}
 
 		const float winSizeWidth = CCDirector::get()->getWinSize().width;
 		CCDictionary* statDict = GameStatsManager::get()->m_playerStats;
 		const int currProg = level->m_normalPercent.value();
 		const int countToAdd = currProg < 100 ? starCount : 0;
+		const std::string& type = isPlat ? "Moon" : "Star";
+		const float bestYPosition = progressInside && progressInside->getParent() ? progressInside->getParent()->getPositionY() : 136.f;
 
 		CCLabelBMFont* projectedStarsLabel = CCLabelBMFont::create("-", "bigFont.fnt");
 		projectedStarsLabel->setColor({255, 255, 255});
 		projectedStarsLabel->setAnchorPoint({0, 0.5});
-		projectedStarsLabel->setPosition({ (winSizeWidth / 2) + 133.5f, 136 });
+		projectedStarsLabel->setPosition({ (winSizeWidth / 2) + 133.5f, bestYPosition });
 		projectedStarsLabel->setZOrder(10);
 		projectedStarsLabel->setScale(0.4f);
 		projectedStarsLabel->setID("stars-label"_spr);
@@ -37,15 +43,15 @@ class $modify(LevelInfoLayer) {
 		bool showStarSprite = false;
 		bool showOutline = false;
 
-		if (!isPlat) {
+		if (!isPlat || (progressInside && isPlat)) {
 			showStarSprite = true;
 			if (currProg > 99) {
-				projectedStarsLabel->setColor(ccYELLOW);
-				progressInside->setColor(ccYELLOW);
+				projectedStarsLabel->setColor(!isPlat ? ccYELLOW : ccColor3B{0, 128, 255});
+				if (progressInside) progressInside->setColor(!isPlat ? ccYELLOW : ccColor3B{0, 128, 255});
 			} else if (currProg <= 90) {
 				showOutline = true;
 			}
-		} else {
+		} else if (isPlat && !progressInside) {
 			if (currProg > 99) {
 				showStarSprite = true;
 			} else {
@@ -53,25 +59,24 @@ class $modify(LevelInfoLayer) {
 			}
 		}
 
-		const std::string& type = isPlat ? "Moon" : "Star";
-
 		CCSprite* starSpriteOutline = CCSprite::create(fmt::format("{}Outline.png"_spr, utils::string::toLower(type)).c_str());
-		starSpriteOutline->setPosition({ (winSizeWidth / 2) + 118, 136});
+		starSpriteOutline->setPosition({ (winSizeWidth / 2) + 118, bestYPosition});
 		starSpriteOutline->setAnchorPoint({ 0.5f, 0.5f });
 		starSpriteOutline->setScale(0.5f);
 		starSpriteOutline->setZOrder(3);
 		starSpriteOutline->setID("stars-sprite-outline"_spr);
 
 		const int potentialTotalOfStat = numFromString<int>((isPlat ? statDict->valueForKey("28") : statDict->valueForKey("6"))->getCString()).unwrapOr(0) + countToAdd;
-		projectedStarsLabel->setString((Mod::get()->getSettingValue<bool>("commas") ? static_cast<std::string>(GameToolbox::pointsToString(potentialTotalOfStat)) : numToString(potentialTotalOfStat)).c_str());
+		projectedStarsLabel->setString((Mod::get()->getSettingValue<bool>("commas") ? GameToolbox::pointsToString(potentialTotalOfStat) : numToString(potentialTotalOfStat)).c_str());
 
 		unsigned int particleAmount = 5;
 
-		if (isPlat && currProg > 99) particleAmount = 25;
-		else if (!isPlat && currProg > 5) particleAmount = currProg / 2;
+		if (currProg > 99) particleAmount = 25;
+		else if (currProg > 5 && (!isPlat || (progressInside && isPlat))) particleAmount = currProg / 2;
+		else if (!progressInside && isPlat) particleAmount = 0;
 
-		const float units = isPlat ? 232.f : static_cast<float>(currProg) * (234.f / 100.f);
-		const CCPoint desiredPosition = CCPoint{(winSizeWidth / 2) - 118 + units, 136};
+		const float units = static_cast<float>(currProg) * (234.f / 100.f);
+		const CCPoint desiredPosition = CCPoint{(winSizeWidth / 2) - 118 + units, bestYPosition};
 
 		CCSprite* starSprite = CCSprite::createWithSpriteFrameName(fmt::format("GJ_big{}_001.png", type).c_str());
 		starSprite->setPosition(desiredPosition);
@@ -82,7 +87,7 @@ class $modify(LevelInfoLayer) {
 
 		CCParticleSystemQuad* particles = GameToolbox::particleFromString(fmt::format("100a-1a1a1a33a0a360a20a5a10a10a0a0a0a0a0a0a15a5a0a360a1a1a1a1a1a1a1a0a5a0a0a360a1a1a1a1a1a1a0a0a0a0a0a0a100a0a0a0a0a0a0a2a1a0a0a0a{}a0a0a0a0a0a0a0a0a0a0a5a0a5a0", isPlat ? 101 : 4), CCParticleSystemQuad::create(), false);
 		particles->setTotalParticles(particleAmount / 2);
-		particles->setPosition(desiredPosition + (isPlat ? CCPoint{-2, -1} : CCPoint{0, 0}));
+		particles->setPosition(desiredPosition + (isPlat ? (level->m_normalPercent.value() > 99 ? CCPoint{0, 0} : CCPoint{-2, 0}) : CCPoint{0, 0}));
 		particles->setAnchorPoint({ 0.5f, 0.5f });
 		particles->setScale(0.5f);
 		particles->setZOrder(3);
