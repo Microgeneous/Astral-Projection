@@ -10,7 +10,7 @@
 	"id": "erymanthus.projectedstars",
 	"name": "Spelunker's Astral Projection",
 	"developer": "Erymanthus",
-	"description": "Preview level/level list completion rewards with style!",
+	"description": "Preview level or level list completion rewards with style!",
 	"resources": {
 		"sprites": [
 			"resources/*.png"
