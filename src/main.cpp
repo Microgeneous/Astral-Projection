@@ -12,15 +12,18 @@ class $modify(LevelInfoLayer) {
 
 		const bool isPlat = level->isPlatformer();
 		CCSprite* progressInside = nullptr;
+		CCNode* progressBarForPositioning = nullptr;
 
 		if (!isPlat) {
 			CCSprite* progressBar = typeinfo_cast<CCSprite*>(getChildByID("normal-mode-bar"));
 			if (!progressBar) return true;
+			progressBarForPositioning = progressBar;
 
 			progressInside = progressBar->getChildByType<CCSprite*>(0);
 			if (!progressInside) return true;
 		} else {
 			if (CCSprite* progressBar = typeinfo_cast<CCSprite*>(getChildByID("best-mode-bar"))) {
+				progressBarForPositioning = progressBar;
 				progressInside = progressBar->getChildByType<CCSprite*>(0);
 			}
 		}
@@ -34,10 +37,16 @@ class $modify(LevelInfoLayer) {
 
 		CCLabelBMFont* projectedStarsLabel = CCLabelBMFont::create("-", "bigFont.fnt");
 		projectedStarsLabel->setColor({255, 255, 255});
-		projectedStarsLabel->setAnchorPoint({0, 0.5});
-		projectedStarsLabel->setPosition({ (winSizeWidth / 2) + 133.5f, bestYPosition });
 		projectedStarsLabel->setZOrder(10);
-		projectedStarsLabel->setScale(0.4f);
+		if (progressBarForPositioning) {
+			projectedStarsLabel->setAnchorPoint({1, 0});
+			projectedStarsLabel->setPosition({ progressBarForPositioning->boundingBox().getMaxX() - 5.f, progressBarForPositioning->boundingBox().getMaxY() + 2.f });
+			projectedStarsLabel->setScale(0.235f);
+		} else {
+			projectedStarsLabel->setAnchorPoint({0, 0.5});
+			projectedStarsLabel->setPosition({ (winSizeWidth / 2) + 133.5f, bestYPosition });
+			projectedStarsLabel->setScale(0.4f);
+		}
 		projectedStarsLabel->setID("stars-label"_spr);
 
 		bool showStarSprite = false;
